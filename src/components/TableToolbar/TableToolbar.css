@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   padding: 16px;
   background: #ffffff;
   border: 1px solid #e4e7ec;
@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap; 
-  gap: 10px;
+  gap: 8px;
   flex: 1;
   width: 100%;
 }
@@ -22,8 +22,8 @@
 /* SEARCH */
 .toolbar-search {
   position: relative;
-  flex: 1 1 220px;
-  min-width: 180px;
+  flex: 0 1 200px; 
+  min-width: 160px;
 }
 
 .toolbar-search input {
@@ -62,13 +62,10 @@
 /* SELECT */
 .toolbar-select-wrapper {
   position: relative;
-  flex: 0 1 145px;
-  min-width: 125px;
+  flex: 0 1 135px;
+  min-width: 110px;
 }
 
-/* Optional modifier: pass `wide: true` on a filter config entry
-   (e.g. the "All Employees" filter) to let it grow and absorb the
-   toolbar's leftover width instead of sitting at a fixed 145px. */
 .toolbar-select-wrapper--wide {
   flex: 2 1 240px;
   min-width: 220px;
@@ -110,8 +107,8 @@
 /* DATE */
 .toolbar-date-wrapper {
   position: relative;
-  flex: 0 1 145px;
-  min-width: 125px;
+  flex: 0 1 135px;
+  min-width: 110px;
 }
 
 .toolbar-date {
@@ -160,6 +157,7 @@
   cursor: pointer;
   flex-shrink: 0;
   white-space: nowrap;
+  margin-left: auto;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 

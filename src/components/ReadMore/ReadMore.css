@@ -1,0 +1,42 @@
+.read-more-container {
+  max-width: 280px; /* Controls how wide the text can get before wrapping */
+  word-break: break-word;
+}
+
+/* Collapsed state: stays on one line */
+.read-more-collapsed {
+  display: inline;
+  white-space: nowrap;
+}
+
+/* Expanded state: wraps text across multiple lines and expands the row downwards */
+.read-more-expanded {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.read-more-text {
+  display: block;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.read-more-toggle-btn {
+  background: transparent;
+  border: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0;
+}
+
+.read-more-toggle-btn:hover {
+  text-decoration: underline;
+}
+
+/* Adds a small gap above the 'Show Less' button when expanded */
+.show-less-btn {
+  margin-top: 4px;
+}

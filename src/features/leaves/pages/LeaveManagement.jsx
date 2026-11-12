@@ -27,6 +27,7 @@ import { useAllLeaves, useUpdateLeaveStatus } from "../api/leaveApi";
 import EmployeeLeaves from "./EmployeeLeaves";
 
 import "./EmployeeLeaves.css";
+import ReadMore from "../../../components/ReadMore/ReadMore";
 
 const formatDateRange = (fromDate, toDate) => {
   if (!fromDate || !toDate) return "N/A";
@@ -249,9 +250,15 @@ const LeaveManagement = () => {
       {
         key: "description",
         header: "REASON",
-        render: (row) => (
-          <span className="text-muted">{row.description || "N/A"}</span>
-        ),
+        render: (row) => {
+          const reasonText = row.description?.trim();
+          
+          if (!reasonText || reasonText === "N/A") {
+            return <span className="text-muted">N/A</span>;
+          }
+
+          return <ReadMore text={reasonText} maxLength={28}/>;
+        },
       },
 
       {

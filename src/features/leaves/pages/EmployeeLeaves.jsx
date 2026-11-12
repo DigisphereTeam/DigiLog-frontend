@@ -27,6 +27,7 @@ import {
 import { useEmployeeLeaves, useApplyLeave } from "../api/leaveApi";
 
 import "./EmployeeLeaves.css";
+import ReadMore from "../../../components/ReadMore/ReadMore";
 
 const PAGE_SIZE = 10;
 
@@ -279,10 +280,16 @@ const EmployeeLeaves = ({ currentEmployeeId, isHRView = false }) => {
       },
       {
         key: "description",
-        header: "REASON / NOTES",
-        render: (row) => (
-          <span className="text-muted">{row.description || "N/A"}</span>
-        ),
+        header: "REASON ",
+        render: (row) => {
+          const reasonText = row.description?.trim();
+          
+          if (!reasonText || reasonText === "N/A") {
+            return <span className="text-muted">N/A</span>;
+          }
+
+          return <ReadMore text={reasonText} maxLength={24}/>;
+        },
       },
       {
         key: "created_at",
