@@ -222,7 +222,6 @@ const EmployeeSalary = ({ currentEmployeeId, isHRView = false }) => {
       type: "select",
       name: "financialYear",
       placeholder: "Select Financial Year",
-      wide: true,
       options: financialYearOptions,
     },
   ];

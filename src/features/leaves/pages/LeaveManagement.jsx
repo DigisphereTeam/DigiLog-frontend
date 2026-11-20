@@ -361,10 +361,6 @@ const LeaveManagement = () => {
             value: "Casual Leave",
           },
           {
-            label: "Earned Leave",
-            value: "Earned Leave",
-          },
-          {
             label: "Optional Holidays",
             value: "Optional Holidays",
           },
