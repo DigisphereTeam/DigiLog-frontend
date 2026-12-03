@@ -1,3 +1,4 @@
+
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "../layout/AppLayout";
 
@@ -20,6 +21,7 @@ import Shifts from "../features/shifts/pages/Shifts";
 import { ProtectedRoute, RoleGuard, RootRedirect } from "./ProtectedRoute";
 import EmployeeSalary from "../features/salary/pages/EmployeeSalary";
 import SalaryManagement from "../features/salary/pages/SalaryManagement";
+import CollegeDashboard from "../features/dashboard/pages/CollegeDashboard";
 
 const App = () => {
   return (
@@ -33,20 +35,24 @@ const App = () => {
           {/* Root Path Handler based on Role */}
           <Route path="/" element={<RootRedirect />} />
 
-           {/* SHARED MODULES (Both Admin & Employee)  */}        
+          {/* ATTENDANCE HISTORY - ALL THREE ROLES */}
+          <Route element={<RoleGuard allowedRoles={["admin", "employee", "CollegeAdmin"]} />}>
+            <Route path="/attendance-history" element={<AttendanceHistory />} />
+          </Route>
+
+          {/* SHARED MODULES - ADMIN & EMPLOYEE */}
           <Route element={<RoleGuard allowedRoles={["admin", "employee"]} />}>
             <Route path="/calendar" element={<Calendar />} />
-            <Route path="/attendance-history" element={<AttendanceHistory />} />
             <Route path="/shifts" element={<Shifts />} />
           </Route>
 
-          {/* EMPLOYEE ONLY MODULES     */}       
+          {/* EMPLOYEE ONLY MODULES */}
           <Route element={<RoleGuard allowedRoles={["employee"]} />}>
             <Route path="/leaves" element={<EmployeeLeaves />} />
             <Route path="/employee-salary" element={<EmployeeSalary />} />
           </Route>
 
-          {/* ADMIN ONLY MODULES                                          */}
+          {/* ADMIN ONLY MODULES */}
           <Route element={<RoleGuard allowedRoles={["admin"]} />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/employees" element={<EmployeeManagement />} />
@@ -58,6 +64,11 @@ const App = () => {
             <Route path="/salary-management" element={<SalaryManagement />} />
             <Route path="/expenditure" element={<Expenditure />} />
             <Route path="/reports" element={<Reports />} />
+          </Route>
+
+          {/* COLLEGE ADMIN ONLY MODULES */}
+          <Route element={<RoleGuard allowedRoles={["CollegeAdmin"]} />}>
+            <Route path="/college-dashboard" element={<CollegeDashboard />} />
           </Route>
 
         </Route>

@@ -3,14 +3,12 @@ import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { loginAdmin, loginEmployee } from "../api/authApi";
-import { useAuth } from "../context/AuthContext"; // Import useAuth
-// import logo from "../../../assets/digiLog-logo.png";
+import { useAuth } from "../context/AuthContext";
 import logo from "../../../assets/logo-digi.png";
-
 import "./Login.css";
 
 export default function Login() {
-  const [role, setRole] = useState("admin"); // "admin" | "employee"
+  const [role, setRole] = useState("admin");
 
   // Admin Form State
   const [adminEmail, setAdminEmail] = useState("");
@@ -20,13 +18,13 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Employee Form State
+  // Employee (and College Admin) Form State
   const [employeeEmail, setEmployeeEmail] = useState("");
   const [employeeError, setEmployeeError] = useState("");
   const [employeeLoading, setEmployeeLoading] = useState(false);
 
   const navigate = useNavigate();
-  const { loginUser } = useAuth(); 
+  const { loginUser } = useAuth();
 
   const switchRole = (nextRole) => {
     setRole(nextRole);
@@ -34,6 +32,7 @@ export default function Login() {
     setEmployeeError("");
   };
 
+  // ADMIN LOGIN
   const handleAdminSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -49,32 +48,38 @@ export default function Login() {
     };
 
     setLoading(true);
+
     try {
       const response = await loginAdmin(payload);
 
       if (response.statusCode === 200) {
-        toast.success(response.message || "Login successful");
-
         const token = response.data?.token;
-        if (token) {
 
-          const userData = {
-            ...response.data,
-            role: "admin",
-          };
-
-          loginUser(userData, token);
-          localStorage.setItem("userRole", "admin");
+        if (!token) {
+          toast.error("Authentication token not received.");
+          return;
         }
 
+        const userData = {
+          ...response.data,
+          role: "Admin",
+        };
+
+        loginUser(userData, token);
+        localStorage.setItem("userRole", "Admin");
+
+        toast.success(response.message || "Login successful");
         navigate("/dashboard", { replace: true });
       } else {
         toast.error(response.message || "Login failed");
       }
     } catch (err) {
       console.error("Admin Signin Error:", err);
+
       const errMsg =
-        err.response?.data?.message || "Invalid credentials. Please try again.";
+        err.response?.data?.message ||
+        "Invalid credentials. Please try again.";
+
       setError(errMsg);
       toast.error(errMsg);
     } finally {
@@ -82,13 +87,13 @@ export default function Login() {
     }
   };
 
-  // ---- Employee Sign In ----
+  // EMPLOYEE / COLLEGE ADMIN LOGIN (via Employee tab)
   const handleEmployeeSubmit = async (e) => {
     e.preventDefault();
     setEmployeeError("");
 
-    if (!employeeEmail.trim()) {
-      setEmployeeError("Please enter your employee email.");
+    if (!employeeEmail.trim() || !password.trim()) {
+      setEmployeeError("Please enter your email and password.");
       return;
     }
 
@@ -98,34 +103,69 @@ export default function Login() {
     };
 
     setEmployeeLoading(true);
+
     try {
       const response = await loginEmployee(payload);
 
       if (response.statusCode === 200) {
-        toast.success(response.message || "Login successful");
+        const token =
+          response.token ||
+          response.data?.token;
 
-        const token = response.token;
-        if (token) {
-          // Construct employee user object with explicit role
-          const userData = {
-            ...response.employee,
-            role: "employee",
-          };
-
-          // Update AuthContext & localStorage synchronously
-          loginUser(userData, token);
-          localStorage.setItem("userRole", "employee");
+        if (!token) {
+          toast.error("Authentication token not received.");
+          return;
         }
 
-        // Redirect Employee to /attendance-history
-        navigate("/calendar", { replace: true });
+        const responseUser =
+          response.employee ||
+          response.data?.employee ||
+          response.user ||
+          response.data?.user ||
+          response.data ||
+          {};
+
+        // Use API role when available; otherwise default to "employee".
+        const apiRole =
+          responseUser.role ||
+          responseUser.user_type;
+
+        const userRole = apiRole || "employee";
+        const normalizedRole = userRole.toLowerCase();
+
+        if (
+          normalizedRole !== "employee" &&
+          normalizedRole !== "collegeadmin"
+        ) {
+          toast.error("Invalid user role returned by the server.");
+          return;
+        }
+
+        const userData = {
+          ...responseUser,
+          role: userRole,
+        };
+
+        loginUser(userData, token);
+        localStorage.setItem("userRole", userRole);
+
+        toast.success(response.message || "Login successful");
+
+        if (normalizedRole === "collegeadmin") {
+          navigate("/college-dashboard", { replace: true });
+        } else {
+          navigate("/calendar", { replace: true });
+        }
       } else {
         toast.error(response.message || "Login failed");
       }
     } catch (err) {
-      console.error("Employee Signin Error:", err);
+      console.error("Employee / CollegeAdmin Signin Error:", err);
+
       const errMsg =
-        err.response?.data?.message || "Invalid email. Please try again.";
+        err.response?.data?.message ||
+        "Invalid credentials. Please try again.";
+
       setEmployeeError(errMsg);
       toast.error(errMsg);
     } finally {
@@ -137,10 +177,12 @@ export default function Login() {
     <div className="auth-shell">
       <div className="container-fluid p-0 h-100">
         <div className="row g-0 h-100">
+
           {/* LEFT: Brand panel */}
           <div className="col-lg-6 d-none d-lg-flex brand-panel">
             <div className="brand-mark">
               <img src={logo} alt="digiLog Logo" className="brand-logo" />
+
               <div className="txt">
                 <span>Attendance System</span>
               </div>
@@ -148,6 +190,7 @@ export default function Login() {
 
             <div className="brand-mid">
               <h1>Office attendance, tracked the smart way.</h1>
+
               <p>
                 Punch in, view your history, and keep every check-in accurate.
               </p>
@@ -157,6 +200,7 @@ export default function Login() {
                   <i className="bi bi-fingerprint"></i>
                   <div className="scan-line"></div>
                 </div>
+
                 <div className="scan-copy">
                   <strong>Biometric-ready</strong>
                   <span>Fast, verified check-ins</span>
@@ -172,8 +216,10 @@ export default function Login() {
           {/* RIGHT: Sign-in form */}
           <div className="col-12 col-lg-6 form-panel">
             <div className="form-wrap">
+
               {/* Role tabs */}
               <div className="role-tabs" role="tablist" aria-label="Sign in as">
+
                 <button
                   type="button"
                   role="tab"
@@ -183,6 +229,7 @@ export default function Login() {
                 >
                   Admin
                 </button>
+
                 <button
                   type="button"
                   role="tab"
@@ -192,30 +239,33 @@ export default function Login() {
                 >
                   Employee
                 </button>
+
               </div>
 
+              {/* ADMIN LOGIN FORM */}
               {role === "admin" ? (
                 <>
                   <h2>Welcome back</h2>
+
                   <p className="sub">
                     Sign in with your admin credentials to continue.
                   </p>
 
-                  {/* {error && (
-                    <div
-                      className="alert alert-danger py-2 px-3 mb-3"
-                      role="alert"
-                    >
+                  {error && (
+                    <div className="alert alert-danger py-2 px-3 mb-3">
                       {error}
                     </div>
-                  )} */}
+                  )}
 
                   <form onSubmit={handleAdminSubmit} noValidate>
+
                     <label className="form-label" htmlFor="adminEmail">
                       Admin Email
                     </label>
+
                     <div className="input-icon-wrap">
                       <i className="bi bi-person"></i>
+
                       <input
                         type="email"
                         className="form-control"
@@ -227,20 +277,23 @@ export default function Login() {
                       />
                     </div>
 
-                    <label className="form-label" htmlFor="password">
+                    <label className="form-label" htmlFor="adminPassword">
                       Password
                     </label>
+
                     <div className="input-icon-wrap">
                       <i className="bi bi-lock"></i>
+
                       <input
                         type={showPassword ? "text" : "password"}
                         className="form-control"
-                        id="password"
+                        id="adminPassword"
                         placeholder="Enter your password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         autoComplete="current-password"
                       />
+
                       <button
                         type="button"
                         className="toggle-eye"
@@ -262,6 +315,7 @@ export default function Login() {
                           checked={rememberMe}
                           onChange={(e) => setRememberMe(e.target.checked)}
                         />
+
                         <label
                           className="form-check-label"
                           htmlFor="rememberMe"
@@ -278,46 +332,62 @@ export default function Login() {
                     >
                       {loading ? "Signing in..." : "Sign In"}
                     </button>
+
                   </form>
                 </>
               ) : (
                 <>
+                  {/* EMPLOYEE (AND COLLEGE ADMIN) LOGIN FORM */}
+
                   <h2>Employee Sign In</h2>
+
                   <p className="sub">
-                    Enter your registered work email to sign in.
+                    Enter your registered email to sign in.
                   </p>
 
+                  {employeeError && (
+                    <div className="alert alert-danger py-2 px-3 mb-3">
+                      {employeeError}
+                    </div>
+                  )}
+
                   <form onSubmit={handleEmployeeSubmit} noValidate>
+
                     <label className="form-label" htmlFor="employeeEmail">
-                      Employee Email
+                      Email Address
                     </label>
+
                     <div className="input-icon-wrap">
                       <i className="bi bi-envelope"></i>
+
                       <input
                         type="email"
                         className="form-control"
                         id="employeeEmail"
-                        placeholder="test@digispheretech.in"
+                        placeholder="Enter your registered email"
                         value={employeeEmail}
                         onChange={(e) => setEmployeeEmail(e.target.value)}
                         autoComplete="username"
                       />
                     </div>
 
-                    <label className="form-label" htmlFor="password">
+                    <label className="form-label" htmlFor="employeePassword">
                       Password
                     </label>
+
                     <div className="input-icon-wrap">
                       <i className="bi bi-lock"></i>
+
                       <input
                         type={showPassword ? "text" : "password"}
                         className="form-control"
-                        id="password"
+                        id="employeePassword"
                         placeholder="Enter your password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         autoComplete="current-password"
                       />
+
                       <button
                         type="button"
                         className="toggle-eye"
@@ -337,6 +407,7 @@ export default function Login() {
                     >
                       {employeeLoading ? "Signing in..." : "Sign In"}
                     </button>
+
                   </form>
                 </>
               )}
@@ -344,11 +415,12 @@ export default function Login() {
               <div className="form-foot">
                 Having trouble signing in? Contact your administrator.
               </div>
+
             </div>
           </div>
+
         </div>
       </div>
     </div>
   );
 }
-

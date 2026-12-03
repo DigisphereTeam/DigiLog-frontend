@@ -13,10 +13,15 @@ export const RoleGuard = ({ allowedRoles }) => {
   const normalizedAllowedRoles = allowedRoles.map((r) => r.toLowerCase());
 
   if (!userRole || !normalizedAllowedRoles.includes(userRole)) {
-    // If an employee tries to access an unallowed admin page, redirect them to their home module
+    // Redirect users to their respective home modules
     if (userRole === "employee") {
       return <Navigate to="/calendar" replace />;
     }
+
+    if (userRole === "collegeadmin") {
+      return <Navigate to="/college-dashboard" replace />;
+    }
+
     return <Navigate to="/login" replace />;
   }
 
@@ -30,6 +35,10 @@ export const RootRedirect = () => {
 
   if (userRole === "employee") {
     return <Navigate to="/calendar" replace />;
+  }
+
+  if (userRole === "collegeadmin") {
+    return <Navigate to="/college-dashboard" replace />;
   }
 
   return <Navigate to="/dashboard" replace />;

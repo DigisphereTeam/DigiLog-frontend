@@ -1,6 +1,18 @@
 import { NavLink } from "react-router-dom";
-import { FiBarChart2, FiCalendar, FiGrid, FiLayers, FiRepeat, FiUsers, FiX } from "react-icons/fi";
-import { FaCalendarTimes, FaClipboardCheck, FaFingerprint,  } from "react-icons/fa";
+import {
+  FiBarChart2,
+  FiCalendar,
+  FiGrid,
+  FiLayers,
+  FiRepeat,
+  FiUsers,
+  FiX,
+} from "react-icons/fi";
+import {
+  FaCalendarTimes,
+  FaClipboardCheck,
+  FaFingerprint,
+} from "react-icons/fa";
 import { FaIndianRupeeSign, FaMoneyBillTransfer } from "react-icons/fa6";
 import { useAuth } from "../features/auth/context/AuthContext";
 import logo from "../assets/logo-digi.png";
@@ -11,6 +23,12 @@ const navigation = [
     path: "/dashboard",
     icon: FiGrid,
     allowedRoles: ["admin"],
+  },
+  {
+    label: "Dashboard",
+    path: "/college-dashboard",
+    icon: FiGrid,
+    allowedRoles: ["collegeadmin"],
   },
   {
     label: "Employee Management",
@@ -40,7 +58,7 @@ const navigation = [
     label: "Attendance History",
     path: "/attendance-history",
     icon: FaClipboardCheck,
-    allowedRoles: ["admin", "employee"],
+    allowedRoles: ["admin", "employee", "collegeadmin"],
   },
   {
     label: "Leave Management",
@@ -78,7 +96,7 @@ const navigation = [
     icon: FaMoneyBillTransfer,
     allowedRoles: ["admin"],
   },
-  
+
   {
     label: "Reports",
     path: "/reports",
@@ -90,9 +108,9 @@ const navigation = [
 const Sidebar = ({ isOpen, onClose }) => {
   const { role } = useAuth();
   const userRole = role?.toLowerCase();
- 
+
   const filteredNav = navigation.filter((item) =>
-    item.allowedRoles.includes(userRole)
+    item.allowedRoles.includes(userRole),
   );
 
   return (

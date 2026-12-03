@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useState } from "react";
 import {
   getToken,
@@ -26,10 +27,17 @@ export const AuthProvider = ({ children }) => {
     setUserState(null);
   };
 
-  const role = user?.role || user?.user_type || localStorage.getItem("userRole") || null;
+  const role =
+    user?.role ||
+    user?.user_type ||
+    localStorage.getItem("userRole") ||
+    null;
 
-  const isAdmin = role?.toLowerCase() === "admin";
-  const isEmployee = role?.toLowerCase() === "employee";
+  const normalizedRole = role?.toLowerCase();
+
+  const isAdmin = normalizedRole === "admin";
+  const isEmployee = normalizedRole === "employee";
+  const isCollegeAdmin = normalizedRole === "collegeadmin";
 
   return (
     <AuthContext.Provider
@@ -39,6 +47,7 @@ export const AuthProvider = ({ children }) => {
         role,
         isAdmin,
         isEmployee,
+        isCollegeAdmin,
         isAuthenticated: !!token,
         loginUser,
         logoutUser,
@@ -51,8 +60,10 @@ export const AuthProvider = ({ children }) => {
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
+
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }
+
   return context;
 };

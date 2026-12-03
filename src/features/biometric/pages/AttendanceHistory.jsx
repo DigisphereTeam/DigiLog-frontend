@@ -25,7 +25,7 @@ function useDebounce(value, delay = 500) {
 export default function AttendanceHistory({
   departments: propDepartments = [],
 }) {
-  const { user, isAdmin, isEmployee } = useAuth();
+  const { user, isAdmin, isEmployee, isCollegeAdmin } = useAuth();
 
   const currentEmployeeId =
     user?.employee_id || user?.emp_id || user?.id || user?.employeeId;
@@ -57,6 +57,7 @@ export default function AttendanceHistory({
 
   const { data: fetchedDepartments = [], isLoading: isLoadingDepts } =
     useDepartments();
+
   const departmentsList =
     propDepartments.length > 0 ? propDepartments : fetchedDepartments;
 
@@ -76,33 +77,41 @@ export default function AttendanceHistory({
     setCurrentPage(1);
   }, []);
 
+  // FILTER CONFIGURATION
   const filterConfig = useMemo(() => {
     const filters = [];
 
-    if (isAdmin) {
-      filters.push(
-        {
-          name: "search",
-          type: "search",
-          placeholder: "Search employee...",
-        },
-        {
-          name: "dept",
-          type: "select",
-          placeholder: isLoadingDepts
-            ? "Loading departments..."
-            : "All Departments",
-          options: departmentsList.map((d) => {
-            const deptName = d.name || d.department_name;
-            return {
-              label: deptName,
-              value: deptName,
-            };
-          }),
-        },
-      );
+    // Search: Admin and CollegeAdmin
+    if (isAdmin || isCollegeAdmin) {
+      filters.push({
+        name: "search",
+        type: "search",
+        placeholder: isCollegeAdmin
+          ? "Search student..."
+          : "Search employee...",
+      });
     }
 
+    // Department: Admin only
+    if (isAdmin) {
+      filters.push({
+        name: "dept",
+        type: "select",
+        placeholder: isLoadingDepts
+          ? "Loading departments..."
+          : "All Departments",
+        options: departmentsList.map((d) => {
+          const deptName = d.name || d.department_name;
+
+          return {
+            label: deptName,
+            value: deptName,
+          };
+        }),
+      });
+    }
+
+    // Common filters: All three roles
     filters.push(
       {
         name: "status",
@@ -125,8 +134,9 @@ export default function AttendanceHistory({
     );
 
     return filters;
-  }, [isAdmin, departmentsList, isLoadingDepts]);
+  }, [isAdmin, isCollegeAdmin, departmentsList, isLoadingDepts]);
 
+  // PAGINATION
   const totalRecords = historyList.length;
   const totalPages = Math.ceil(totalRecords / pageSize) || 1;
 
@@ -135,29 +145,33 @@ export default function AttendanceHistory({
     return historyList.slice(start, start + pageSize);
   }, [historyList, currentPage, pageSize]);
 
+  // TABLE COLUMNS
   const columns = useMemo(() => {
     const cols = [{ key: "date", header: "DATE" }];
 
+    // Employee / Student details: Admin and CollegeAdmin
+    if (isAdmin || isCollegeAdmin) {
+      cols.push({
+        key: "empName",
+        header: isCollegeAdmin ? "STUDENT" : "EMPLOYEE",
+        render: (row) => (
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <Avatar name={row.empName} size="small" />
+            <span style={{ fontWeight: 500, color: "#101828" }}>
+              {row.empName}
+            </span>
+          </div>
+        ),
+      });
+    }
+
+    // Department: Admin only
     if (isAdmin) {
-      cols.push(
-        {
-          key: "empName",
-          header: "EMPLOYEE",
-          render: (row) => (
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <Avatar name={row.empName} size="small" />
-              <span style={{ fontWeight: 500, color: "#101828" }}>
-                {row.empName}
-              </span>
-            </div>
-          ),
-        },
-        {
-          key: "dept",
-          header: "DEPARTMENT",
-          render: (row) => <Badge variant="info">{row.dept}</Badge>,
-        },
-      );
+      cols.push({
+        key: "dept",
+        header: "DEPARTMENT",
+        render: (row) => <Badge variant="info">{row.dept}</Badge>,
+      });
     }
 
     cols.push(
@@ -181,6 +195,7 @@ export default function AttendanceHistory({
         header: "STATUS",
         render: (row) => {
           let variant = "success";
+
           if (row.status === "Late") variant = "warning";
           if (row.status === "Absent") variant = "danger";
 
@@ -190,20 +205,30 @@ export default function AttendanceHistory({
     );
 
     return cols;
-  }, [isAdmin]);
+  }, [isAdmin, isCollegeAdmin]);
 
   return (
     <div className="attendance-history-card">
       <div className="department-content-header">
         <div>
-          <h1>{isAdmin ? "Attendance History" : "My Attendance History"}</h1>
+          <h1>
+            {isAdmin
+              ? "Attendance History"
+              : isCollegeAdmin
+                ? "Interns Attendance History"
+                : "My Attendance History"}
+          </h1>
+
           <p>
             {isAdmin
               ? "Employee-wise and department-wise attendance records"
-              : "View your personal attendance history and clock-in logs"}
+              : isCollegeAdmin
+                ? "View your college students' attendance records"
+                : "View your personal attendance history and clock-in logs"}
           </p>
         </div>
       </div>
+
       <div className="employee-content-card">
         <TableToolbar
           filters={filterConfig}
@@ -216,7 +241,11 @@ export default function AttendanceHistory({
           columns={columns}
           data={paginatedData}
           rowKey="id"
-          emptyMessage="No attendance records found matching your query."
+          emptyMessage={
+            isLoadingHistory
+              ? "Loading attendance records..."
+              : "No attendance records found matching your query."
+          }
         />
 
         {totalRecords > 0 && (
