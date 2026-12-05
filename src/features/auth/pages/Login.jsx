@@ -10,11 +10,9 @@ import "./Login.css";
 export default function Login() {
   const [role, setRole] = useState("admin");
 
-  // Admin Form State
   const [adminEmail, setAdminEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -56,7 +54,7 @@ export default function Login() {
         const token = response.data?.token;
 
         if (!token) {
-          toast.error("Authentication token not received.");
+          setError("Authentication token not received.");
           return;
         }
 
@@ -71,23 +69,21 @@ export default function Login() {
         toast.success(response.message || "Login successful");
         navigate("/dashboard", { replace: true });
       } else {
-        toast.error(response.message || "Login failed");
+        setError(response.message || "Login failed");
       }
     } catch (err) {
       console.error("Admin Signin Error:", err);
 
       const errMsg =
-        err.response?.data?.message ||
-        "Invalid credentials. Please try again.";
+        err.response?.data?.message || "Invalid credentials. Please try again.";
 
       setError(errMsg);
-      toast.error(errMsg);
     } finally {
       setLoading(false);
     }
   };
 
-  // EMPLOYEE / COLLEGE ADMIN LOGIN (via Employee tab)
+  // EMPLOYEE / COLLEGE ADMIN LOGIN
   const handleEmployeeSubmit = async (e) => {
     e.preventDefault();
     setEmployeeError("");
@@ -108,12 +104,10 @@ export default function Login() {
       const response = await loginEmployee(payload);
 
       if (response.statusCode === 200) {
-        const token =
-          response.token ||
-          response.data?.token;
+        const token = response.token || response.data?.token;
 
         if (!token) {
-          toast.error("Authentication token not received.");
+          setEmployeeError("Authentication token not received.");
           return;
         }
 
@@ -125,10 +119,7 @@ export default function Login() {
           response.data ||
           {};
 
-        // Use API role when available; otherwise default to "employee".
-        const apiRole =
-          responseUser.role ||
-          responseUser.user_type;
+        const apiRole = responseUser.role || responseUser.user_type;
 
         const userRole = apiRole || "employee";
         const normalizedRole = userRole.toLowerCase();
@@ -137,7 +128,7 @@ export default function Login() {
           normalizedRole !== "employee" &&
           normalizedRole !== "collegeadmin"
         ) {
-          toast.error("Invalid user role returned by the server.");
+          setEmployeeError("Invalid user role returned by the server.");
           return;
         }
 
@@ -157,17 +148,15 @@ export default function Login() {
           navigate("/calendar", { replace: true });
         }
       } else {
-        toast.error(response.message || "Login failed");
+        setEmployeeError(response.message || "Login failed");
       }
     } catch (err) {
       console.error("Employee / CollegeAdmin Signin Error:", err);
 
       const errMsg =
-        err.response?.data?.message ||
-        "Invalid credentials. Please try again.";
+        err.response?.data?.message || "Invalid credentials. Please try again.";
 
       setEmployeeError(errMsg);
-      toast.error(errMsg);
     } finally {
       setEmployeeLoading(false);
     }
@@ -177,7 +166,6 @@ export default function Login() {
     <div className="auth-shell">
       <div className="container-fluid p-0 h-100">
         <div className="row g-0 h-100">
-
           {/* LEFT: Brand panel */}
           <div className="col-lg-6 d-none d-lg-flex brand-panel">
             <div className="brand-mark">
@@ -216,10 +204,8 @@ export default function Login() {
           {/* RIGHT: Sign-in form */}
           <div className="col-12 col-lg-6 form-panel">
             <div className="form-wrap">
-
               {/* Role tabs */}
               <div className="role-tabs" role="tablist" aria-label="Sign in as">
-
                 <button
                   type="button"
                   role="tab"
@@ -239,7 +225,6 @@ export default function Login() {
                 >
                   Employee
                 </button>
-
               </div>
 
               {/* ADMIN LOGIN FORM */}
@@ -258,7 +243,6 @@ export default function Login() {
                   )}
 
                   <form onSubmit={handleAdminSubmit} noValidate>
-
                     <label className="form-label" htmlFor="adminEmail">
                       Admin Email
                     </label>
@@ -306,25 +290,6 @@ export default function Login() {
                       </button>
                     </div>
 
-                    <div className="remember-row">
-                      <div className="d-flex align-items-center">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          id="rememberMe"
-                          checked={rememberMe}
-                          onChange={(e) => setRememberMe(e.target.checked)}
-                        />
-
-                        <label
-                          className="form-check-label"
-                          htmlFor="rememberMe"
-                        >
-                          Keep me signed in
-                        </label>
-                      </div>
-                    </div>
-
                     <button
                       type="submit"
                       className="btn btn-signin"
@@ -332,7 +297,6 @@ export default function Login() {
                     >
                       {loading ? "Signing in..." : "Sign In"}
                     </button>
-
                   </form>
                 </>
               ) : (
@@ -341,9 +305,7 @@ export default function Login() {
 
                   <h2>Employee Sign In</h2>
 
-                  <p className="sub">
-                    Enter your registered email to sign in.
-                  </p>
+                  <p className="sub">Enter your registered email to sign in.</p>
 
                   {employeeError && (
                     <div className="alert alert-danger py-2 px-3 mb-3">
@@ -352,7 +314,6 @@ export default function Login() {
                   )}
 
                   <form onSubmit={handleEmployeeSubmit} noValidate>
-
                     <label className="form-label" htmlFor="employeeEmail">
                       Email Address
                     </label>
@@ -407,7 +368,6 @@ export default function Login() {
                     >
                       {employeeLoading ? "Signing in..." : "Sign In"}
                     </button>
-
                   </form>
                 </>
               )}
@@ -415,10 +375,8 @@ export default function Login() {
               <div className="form-foot">
                 Having trouble signing in? Contact your administrator.
               </div>
-
             </div>
           </div>
-
         </div>
       </div>
     </div>

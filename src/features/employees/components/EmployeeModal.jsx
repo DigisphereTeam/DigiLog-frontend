@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { FiCheck, FiChevronDown } from "react-icons/fi";
+import { FiCheck, FiChevronDown, FiEye, FiEyeOff } from "react-icons/fi";
 import CommonModal from "../../../components/CommonModal/CommonModal";
 import "./EmployeeModal.css";
 
@@ -13,6 +13,15 @@ const EmployeeModal = ({
   isEditing = false,
   isSubmitting = false,
 }) => {
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setShowPassword(false);
+    }
+  }, [isOpen]);
+
+  // ...existing handleChange and handleSubmit...
   const handleChange = (event) => {
     const { name, value } = event.target;
     setFormData((prev) => ({
@@ -100,16 +109,29 @@ const EmployeeModal = ({
             <label htmlFor="password">
               Password {!isEditing && <span className="required-star">*</span>}
             </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              placeholder={isEditing ? "Leave blank to keep unchanged" : "e.g. ••••••••"}
-              value={formData?.password || ""}
-              onChange={handleChange}
-              disabled={isSubmitting}
-              {...(!isEditing && { required: true })}
-            />
+            <div className="emp-password-wrapper">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                placeholder={
+                  isEditing ? "Leave blank to keep unchanged" : "e.g. ••••••••"
+                }
+                value={formData?.password || ""}
+                onChange={handleChange}
+                disabled={isSubmitting}
+                {...(!isEditing && { required: true })}
+              />
+              <button
+                type="button"
+                className="emp-password-toggle"
+                onClick={() => setShowPassword((prev) => !prev)}
+                disabled={isSubmitting}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <FiEyeOff /> : <FiEye />}
+              </button>
+            </div>
           </div>
 
           <div className="emp-form-group">

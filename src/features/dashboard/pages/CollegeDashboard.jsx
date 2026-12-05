@@ -104,7 +104,7 @@ const CollgeDashboard = () => {
       <div className="department-content-header mb-2">
         <div>
           <h1>Dashboard</h1>
-          <p>Welcome back 👋! Here is your daily employee attendance summary.</p>
+          <p>Welcome back 👋! Here is your daily Interns attendance summary.</p>
         </div>
       </div>
 

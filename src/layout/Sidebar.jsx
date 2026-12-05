@@ -101,7 +101,7 @@ const navigation = [
     label: "Reports",
     path: "/reports",
     icon: FiBarChart2,
-    allowedRoles: ["admin"],
+    allowedRoles: ["admin","collegeadmin"],
   },
 ];
 

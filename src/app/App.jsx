@@ -1,7 +1,5 @@
-
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "../layout/AppLayout";
-
 import DepartmentManagement from "../features/departments/pages/DepartmentManagement";
 import DepartmentEmployees from "../features/departments/pages/DepartmentEmployees";
 import EmployeeManagement from "../features/employees/pages/EmployeeManagement";
@@ -63,17 +61,20 @@ const App = () => {
             <Route path="/leave-management" element={<LeaveManagement />} />
             <Route path="/salary-management" element={<SalaryManagement />} />
             <Route path="/expenditure" element={<Expenditure />} />
-            <Route path="/reports" element={<Reports />} />
+            {/* <Route path="/reports" element={<Reports />} /> */}
           </Route>
 
           {/* COLLEGE ADMIN ONLY MODULES */}
           <Route element={<RoleGuard allowedRoles={["CollegeAdmin"]} />}>
             <Route path="/college-dashboard" element={<CollegeDashboard />} />
+            
+          </Route>
+          <Route element={<RoleGuard allowedRoles={["CollegeAdmin","admin"]} />}>
+            <Route path="/reports" element={<Reports />} /> 
           </Route>
 
         </Route>
       </Route>
-
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
