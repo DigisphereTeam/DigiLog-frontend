@@ -6,7 +6,7 @@ import { AuthProvider } from "../features/auth/context/AuthContext";
 
 const Providers = ({ children }) => {
   return (
-    <BrowserRouter basename="/attendance">
+    <BrowserRouter>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           {children}
