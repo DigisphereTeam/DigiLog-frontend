@@ -11,13 +11,20 @@ const TARGET_MINUTES = TARGET_HOURS * 60;
 
 const formatPunchTime = (isoString) => {
   if (!isoString) return "--:--";
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return "--:--";
-  return date.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
+
+  const time = isoString.split("T")[1]?.split(".")[0];
+
+  if (!time) return "--:--";
+
+  const [hours, minutes] = time.split(":");
+
+  const hour = Number(hours);
+  if (Number.isNaN(hour) || hour < 0 || hour > 23) return "--:--";
+
+  const period = hour >= 12 ? "PM" : "AM";
+  const formattedHour = hour % 12 || 12;
+
+  return `${String(formattedHour).padStart(2, "0")}:${minutes} ${period}`;
 };
 
 const parseDurationToMinutes = (durationStr) => {
